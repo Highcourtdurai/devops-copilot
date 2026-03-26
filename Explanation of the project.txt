@@ -1,0 +1,49 @@
+Orchestrated comprehensive interview guidance for DevOps project explanationOrchestrated comprehensive interview guidance for DevOps project explanationHere's exactly how to explain it confidently in an interview:
+
+The 30-Second Pitch (say this first)
+
+"I built an AI-powered DevOps automation tool using Anthropic's MCP protocol. It connects Claude AI to GitHub, Jira, and Slack simultaneously — so instead of switching between three tools manually, an engineer can just say 'generate today's standup' in one sentence and the AI pulls data from all three platforms, analyzes it with Gemini, and posts the result to Slack automatically. It has 17 custom tools across three layers of architecture."
+
+
+Common Interview Questions & Answers
+
+"What is MCP?"
+
+"MCP stands for Model Context Protocol — it's Anthropic's open standard for giving AI models access to external tools. Think of it like a USB standard — any tool that follows the MCP spec can plug into Claude. I built a custom MCP server that exposes 17 tools, and Claude calls them automatically based on what the user asks in plain English."
+
+
+"Walk me through your architecture."
+
+"I used a strict 3-layer design. Layer 1 is Services — three files that handle all API calls to GitHub, Jira, and Slack. They return clean Python dataclasses, never raw API objects. Layer 2 is Reasoning — a Gemini AI wrapper that does all the analysis like sprint health scoring and PR reviews. Layer 3 is Tools — thin MCP wrappers that just connect the other two layers. The entry point is server.py which acts as a router. Each layer has exactly one job, which makes it testable and extensible."
+
+
+"Why did you choose this architecture?"
+
+"Separation of concerns. If GitHub changes their API, I only touch github_service.py. If I want to swap Gemini for GPT-4, I only touch reasoning.py. The tools layer never breaks regardless. This follows SOLID principles and is how real production systems are built."
+
+
+"What was the hardest problem you solved?"
+
+"Two things. First — Jira's workflow system. You can't directly set a ticket's status, you have to follow the workflow transition path. So I built a system that fetches available transitions, does fuzzy name matching on the target status, and executes the right transition. Second — on Windows, the MCP server communicates via stdout using JSON. Any print statement with an emoji character caused a Unicode encoding crash that killed the entire server. I had to debug it from raw logs and redirect all output to stderr."
+
+
+"How does the AI reasoning work?"
+
+"I have a Gemini 3.0 Flash layer that receives structured data from the services and returns written analysis. For example, the sprint health tool fetches all Jira tickets, formats them into a prompt, sends it to Gemini, and gets back a Red/Yellow/Green rating with specific recommendations. The cross_reference tool sends both a GitHub PR diff and related Jira tickets to Gemini and gets back a technical project manager report."
+
+
+"How would you scale this for a real company?"
+
+"Several ways — add per-user authentication so each engineer gets their own GitHub and Jira context. Add a Redis cache for API responses since PR lists don't change every second. Deploy it as an HTTP MCP server instead of stdio so multiple users can share one instance. Add more services like PagerDuty for incidents or Datadog for metrics. And store Gemini analysis results in a database for historical trending."
+
+
+"What would you do differently?"
+
+"I'd add unit tests from day one — I tested manually using MCP Inspector which worked, but automated tests would catch regressions faster. I'd also add proper error codes instead of plain error strings so the client can handle failures more gracefully."
+
+
+Golden Rules for the Interview
+Start every answer with the problem, not the solution. Don't say "I used PyGithub." Say "The challenge was fetching PR data cleanly, so I used PyGithub and wrapped it in a dataclass layer so raw API objects never leaked into other layers."
+Use the word "because" constantly. Interviewers love reasoning. "I chose lazy loading because env vars aren't available at import time." "I separated services from tools because it makes each layer independently testable."
+Be honest about what's missing. If they ask about tests, say "I tested manually with MCP Inspector — adding pytest coverage is the next step." Honesty shows maturity.
+Own the debugging stories. The Unicode crash and Jira transitions are your best stories — they show real problem-solving under pressure, not just following a tutorial.
